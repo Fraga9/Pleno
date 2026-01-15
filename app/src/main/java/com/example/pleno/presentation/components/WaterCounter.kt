@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pleno.core.theme.ExpressiveShapes
 import com.example.pleno.core.theme.PlenaAlpha
 import com.example.pleno.core.theme.PlenaCorners
 import com.example.pleno.core.theme.PlenaSpacing
@@ -102,7 +101,7 @@ fun WaterCounter(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ExpressiveShapes.Slanted) // Asymmetrical Expressive Shape
+            .clip(RoundedCornerShape(PlenaCorners.standard))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = PlenaAlpha.glass))
             .padding(PlenaSpacing.xl) // 24dp
             .animateContentSize(
@@ -210,7 +209,7 @@ fun WaterCounter(
                 modifier = Modifier
                     .weight(1f)
                     .height(64.dp), // Slightly taller
-                shape = ExpressiveShapes.Arch, // Expressive Arch Shape
+                shape = RoundedCornerShape(PlenaCorners.standard),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
@@ -239,7 +238,7 @@ fun WaterCounter(
                     onRemoveWater()
                 },
                 modifier = Modifier.size(64.dp), // Matching height
-                shape = ExpressiveShapes.Slanted, // Matching container style
+                shape = RoundedCornerShape(PlenaCorners.standard),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ),

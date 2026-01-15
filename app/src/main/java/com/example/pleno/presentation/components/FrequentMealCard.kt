@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pleno.core.theme.ExpressiveShapes
 import com.example.pleno.core.theme.PlenaAlpha
 import com.example.pleno.core.theme.PlenaCorners
 import com.example.pleno.core.theme.PlenaSpacing
@@ -62,7 +61,7 @@ fun FrequentMealCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ExpressiveShapes.Slanted) // Asymmetrical Expressive Shape
+            .clip(RoundedCornerShape(PlenaCorners.standard))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = PlenaAlpha.glass))
             .combinedClickable(
                 onClick = { onTap(1.0) },  // Quick tap = full portion
@@ -182,7 +181,7 @@ private fun MacroChip(
 ) {
     Column(
         modifier = modifier
-            .clip(ExpressiveShapes.Arch) // Expressive Arch shape for chips
+            .clip(RoundedCornerShape(PlenaCorners.small))
             .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f))
             .padding(horizontal = PlenaSpacing.md, vertical = PlenaSpacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally

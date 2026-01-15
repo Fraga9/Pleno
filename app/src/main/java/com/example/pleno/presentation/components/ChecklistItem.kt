@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pleno.core.theme.ExpressiveShapes
+import androidx.compose.foundation.shape.CircleShape
 import com.example.pleno.core.theme.PlenaAlpha
 import com.example.pleno.core.theme.PlenaCorners
 import com.example.pleno.core.theme.PlenaSpacing
@@ -51,6 +51,8 @@ import com.example.pleno.core.theme.PlenaSpacing
  * - Feedback visual al completar
  * - Vibración háptica
  */
+
+
 @Composable
 fun ChecklistItem(
     label: String,
@@ -127,7 +129,7 @@ fun ChecklistItem(
         modifier = modifier
             .scale(scale)
             .fillMaxWidth()
-            .clip(ExpressiveShapes.Slanted) // Asymmetrical Expressive Shape
+            .clip(RoundedCornerShape(PlenaCorners.standard))
             .background(backgroundColor)
             .clickable { 
                 vibrate()
@@ -144,7 +146,7 @@ fun ChecklistItem(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(ExpressiveShapes.Cookie4)
+                    .clip(CircleShape)
                     .background(
                         if (checked) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)

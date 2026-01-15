@@ -2,9 +2,11 @@ package com.example.pleno.presentation.dashboard
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,20 +15,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,11 +45,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.pleno.core.theme.ExpressiveShapes
 import com.example.pleno.core.theme.PlenaAlpha
 import com.example.pleno.core.theme.PlenaCorners
 import com.example.pleno.core.theme.PlenaSpacing
@@ -75,22 +82,21 @@ fun DashboardScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    
+
     // Estados para animaciones escalonadas
     var showGreeting by remember { mutableStateOf(false) }
     var showCalorieRing by remember { mutableStateOf(false) }
     var showProteinCard by remember { mutableStateOf(false) }
     var showChecklist by remember { mutableStateOf(false) }
     var showWaterCounter by remember { mutableStateOf(false) }
-    
+
     // M3 Expressive: Staggered entrance with breathing room
-    // Trigger animaciones escalonadas
     LaunchedEffect(state.isLoading) {
         if (!state.isLoading) {
             showGreeting = true
-            delay(80) // More spacing for spring animations to breathe
+            delay(80)
             showCalorieRing = true
-            delay(100) // Extra time for hero moment
+            delay(100)
             showProteinCard = true
             delay(80)
             showChecklist = true
@@ -112,29 +118,7 @@ fun DashboardScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0.dp)
     ) { paddingValues ->
-        // M3 Expressive: Background decorative layer
-        Box(modifier = Modifier.fillMaxSize()) {
-            // Floating semicircle in background
-            Box(
-                modifier = Modifier
-                    .padding(top = 100.dp, start = (-40).dp)
-                    .size(160.dp)
-                    .clip(ExpressiveShapes.Semicircle)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.03f))
-            )
-            
-            // Floating fan in bottom background
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(bottom = 100.dp, end = (-40).dp)
-                    .size(200.dp)
-                    .clip(ExpressiveShapes.Fan)
-                    .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.03f))
-            )
-        }
         if (state.isLoading) {
-            // Loading state
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -144,18 +128,16 @@ fun DashboardScreen(
                 CircularProgressIndicator()
             }
         } else {
-            // Content
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
-                    .padding(PlenaSpacing.xl), // 24dp
-                verticalArrangement = Arrangement.spacedBy(PlenaSpacing.xl), // 24dp
+                    .padding(PlenaSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(PlenaSpacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // M3 Expressive Tactic 5: Spring physics for fluid entrance animations
-                // Saludo contextual + Fecha
                 AnimatedVisibility(
                     visible = showGreeting,
                     enter = fadeIn(
@@ -185,7 +167,7 @@ fun DashboardScreen(
                     ) + slideInVertically(
                         initialOffsetY = { 80 },
                         animationSpec = spring(
-                            dampingRatio = 0.6f, // More bounce for hero
+                            dampingRatio = 0.6f,
                             stiffness = Spring.StiffnessLow
                         )
                     )
@@ -196,7 +178,7 @@ fun DashboardScreen(
                     )
                 }
 
-                // Resumen de Proteína (Card con barra de progreso)
+                // Resumen de Proteína
                 AnimatedVisibility(
                     visible = showProteinCard,
                     enter = fadeIn(
@@ -236,7 +218,7 @@ fun DashboardScreen(
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(PlenaSpacing.lg) // 16dp
+                        verticalArrangement = Arrangement.spacedBy(PlenaSpacing.lg)
                     ) {
                         ChecklistItem(
                             label = "Creatina tomada",
@@ -276,8 +258,7 @@ fun DashboardScreen(
                     )
                 }
 
-                // Espaciado final
-                Spacer(modifier = Modifier.height(PlenaSpacing.ultra)) // 48dp
+                Spacer(modifier = Modifier.height(PlenaSpacing.ultra))
             }
         }
     }
@@ -295,32 +276,31 @@ private fun GreetingHeader(
         in 5..11 -> "Buenos días"
         in 12..18 -> "Buenas tardes"
         in 19..23 -> "Buenas noches"
-        else -> "Transnochando"  // 0 a 4 AM
+        else -> "Transnochando"
     }
-    
+
     val today = LocalDate.now()
     val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
     val formattedDate = today.format(dateFormatter).replaceFirstChar { it.uppercase() }
-    
+
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start
     ) {
         // M3 Expressive Tactic 3: Emphasized Typography
-        // Display-level size with ExtraBold weight for emotional impact
         Text(
             text = greeting,
-            fontSize = PlenaTextSize.heroTitle, // 44sp - Editorial moment
+            fontSize = PlenaTextSize.heroTitle,
             fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.primary, // Vibrant color
-            letterSpacing = (-0.5).sp // Tight tracking for drama
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = (-0.5).sp
         )
-        
-        Spacer(modifier = Modifier.height(PlenaSpacing.md)) // 12dp breathing room
-        
+
+        Spacer(modifier = Modifier.height(PlenaSpacing.md))
+
         Text(
             text = formattedDate,
-            fontSize = PlenaTextSize.bodyLarge, // 18sp
+            fontSize = PlenaTextSize.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
         )
@@ -329,7 +309,11 @@ private fun GreetingHeader(
 
 /**
  * Card de resumen de proteína con barra de progreso
- * Muestra gramos consumidos vs meta + indicador visual
+ *
+ * M3 Expressive:
+ * - Mixed corner radii (prominent top, smaller bottom)
+ * - Animated progress bar
+ * - Achievement indicator al 100%
  */
 @Composable
 private fun ProteinSummaryCard(
@@ -340,21 +324,42 @@ private fun ProteinSummaryCard(
     val progress = (proteinGrams / proteinGoal).coerceIn(0.0, 1.0).toFloat()
     val percentage = (progress * 100).toInt()
 
-    // M3 Expressive Tactic 1: Shape Variety
-    // Mixed corners create visual tension and break monotony
+    // Spring animation para progress bar
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = spring(
+            dampingRatio = 0.7f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "protein_progress"
+    )
+
+    // Achievement state
+    var showAchievement by remember { mutableStateOf(false) }
+    LaunchedEffect(progress) {
+        showAchievement = progress >= 1f
+    }
+
+    // M3 Expressive Tactic 1: Mixed corner radii for visual tension
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ExpressiveShapes.Slanted) // Asymmetrical Expressive Shape
+            .clip(
+                RoundedCornerShape(
+                    topStart = PlenaCorners.prominent,
+                    topEnd = PlenaCorners.prominent,
+                    bottomStart = 20.dp,
+                    bottomEnd = 20.dp
+                )
+            )
             .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = PlenaAlpha.glass))
-            .padding(PlenaSpacing.xl) // 24dp
+            .padding(PlenaSpacing.xl)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(PlenaSpacing.lg) // 16dp
+            verticalArrangement = Arrangement.spacedBy(PlenaSpacing.lg)
         ) {
-            // Header con título y porcentaje
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -366,7 +371,7 @@ private fun ProteinSummaryCard(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
-                
+
                 Text(
                     text = "$percentage%",
                     fontSize = 16.sp,
@@ -379,7 +384,6 @@ private fun ProteinSummaryCard(
                 )
             }
 
-            // Números expresivos
             // M3 Expressive Tactic 3: Hero numbers with emphasis
             Row(
                 verticalAlignment = Alignment.Bottom,
@@ -387,8 +391,8 @@ private fun ProteinSummaryCard(
             ) {
                 Text(
                     text = "${proteinGrams.toInt()}",
-                    fontSize = PlenaTextSize.displayMedium, // 56sp more expressive
-                    fontWeight = FontWeight.Black, // Maximum weight
+                    fontSize = PlenaTextSize.displayMedium,
+                    fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     lineHeight = 48.sp
                 )
@@ -407,22 +411,64 @@ private fun ProteinSummaryCard(
                 fontWeight = FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
             )
-            
-            // Barra de progreso
+
+            // Progress bar con gradient
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
+                    .height(10.dp)
                     .clip(RoundedCornerShape(PlenaCorners.small))
+                    .background(MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.1f))
             ) {
-                LinearProgressIndicator(
-                    progress = { progress },
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = MaterialTheme.colorScheme.secondary,
-                    trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.1f),
+                        .fillMaxHeight()
+                        .fillMaxWidth(animatedProgress)
+                        .clip(RoundedCornerShape(PlenaCorners.small))
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f),
+                                    MaterialTheme.colorScheme.secondary
+                                )
+                            )
+                        )
                 )
+            }
+
+            // Achievement badge
+            AnimatedVisibility(
+                visible = showAchievement,
+                enter = fadeIn(spring(dampingRatio = 0.7f)) + scaleIn(
+                    spring(dampingRatio = 0.5f),
+                    initialScale = 0.5f
+                ),
+                exit = fadeOut()
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(PlenaCorners.small),
+                    color = MaterialTheme.colorScheme.primary,
+                    tonalElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Text(
+                            text = "Meta alcanzada",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
             }
         }
     }

@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.pleno.core.theme.ExpressiveShapes
 import com.example.pleno.core.theme.PlenaCorners
 import com.example.pleno.core.theme.PlenaSpacing
 import com.example.pleno.domain.model.GhostData
@@ -37,7 +36,7 @@ fun GhostDataBanner(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(ExpressiveShapes.Arch) // Highlight banner with Arch shape
+            .clip(RoundedCornerShape(PlenaCorners.standard))
             .background(MaterialTheme.colorScheme.tertiaryContainer)
             .padding(PlenaSpacing.lg)
     ) {
